@@ -28,7 +28,8 @@ jobs:
           rm -f package-lock.json
           npm cache clean --force
           npm install
-
+      - name: Probar API
+        run: curl -v --max-time 15 "${{ secrets.API_URL }}/api/v1/productos" || true
       - name: Build project
         run: | 
           rm -rf dist
