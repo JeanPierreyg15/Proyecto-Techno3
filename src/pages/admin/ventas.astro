@@ -1,7 +1,8 @@
 ---
 import LayoutAdmin from "../../layouts/LayoutAdmin.astro";
+import Ventas from "../../components/admin/ventas/Ventas";
 ---
 
 <LayoutAdmin title="VENTAS">
-  <h1 class = "text-2xl">Ventas Table</h1>
+  <Ventas client:only="react" />
 </LayoutAdmin>

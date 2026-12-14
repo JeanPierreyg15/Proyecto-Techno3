@@ -110,6 +110,10 @@ export interface ImagenForm {
   cacheKey?: number;
 }
 
+export type ProductoPublico = Omit<Producto, "precio" | "stock" | "productos_relacionados"> & {
+  productos_relacionados: ProductoPublico[] | null;
+};
+
 export default interface Producto {
   id: number;
   nombre: string;

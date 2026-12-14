@@ -3,6 +3,5 @@ import LayoutAdmin from "../../layouts/LayoutAdmin.astro";
 import ChatbotTable from "../../components/admin/chatbot/chatbotTable.jsx";
 ---
 <LayoutAdmin title="CHATBOT">
-    <!-- <chatbotTable/> NO SE USA SE EQUIVOCO ALGUIEN-->
-    <ChatbotTable client:load />
+    <ChatbotTable client:only="react" />
 </LayoutAdmin>

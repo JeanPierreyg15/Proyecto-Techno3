@@ -1,82 +1,41 @@
 ---
-import Sidebar from "../components/admin/ui/Sidebar";
-import Header from "../components/admin/ui/Header";
 import "../styles/global.css";
 import ProtectedRoute from "src/components/ProtectedRoute";
-// import Sidebar2 from "src/components/admin/ui/Sidebar2.astro";
+
 const { title } = Astro.props;
-// import { ClientRouter } from 'astro:transitions';
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    
     <link rel="icon" type="image/webp+xml" href="/logo.webp" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
 
     <script is:inline>
       (function () {
-        const saved = localStorage.getItem("darkMode");
-        if (saved === "true") {
-          document.documentElement.classList.add("dark");
+        try {
+          if (localStorage.getItem("darkMode") === "true") {
+            document.documentElement.classList.add("dark");
+          }
+          if (localStorage.getItem("token")) return;
+        } catch {
+          // Give blocked storage the same treatment as a missing session.
         }
+        window.location.replace("/auth/sign-in");
       })();
     </script>
-
   </head>
   <body
     class="admin-scroll h-screen overflow-hidden pt-16 bg-[var(--background-color)] text-[var(--text-color)]"
   >
-    <ProtectedRoute client:only>
-      <Header title={title} client:load />
-
-      <button
-        id="burgerBtn"
-        class="lg:hidden fixed top-4 right-4 z-50 bg-[var(--background-color)] text-[var(--text-color)] p-2 rounded shadow"
-        onclick="document.getElementById('mobileSidebar').classList.toggle('-translate-x-full')"
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          class="h-6 w-6"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M4 6h16M4 12h16M4 18h16"></path>
-        </svg>
-      </button>
-
-      <div
-        id="mobileSidebar"
-        class="lg:hidden fixed top-16 left-0 w-72 h-[calc(100vh-4rem)] bg-[var(--background-color)] shadow-lg z-40 transform -translate-x-full transition-transform duration-300 overflow-hidden"
-      >
-        <div class="h-full">
-          <Sidebar client:load />
-        </div>
+    <ProtectedRoute title={title} client:only="react">
+      <div slot="fallback" role="status" aria-label="Cargando" class="fixed inset-0 flex items-center justify-center bg-[var(--background-color)]">
+        <div class="animate-spin rounded-full h-12 w-12 border-4 border-teal-500 border-t-transparent"></div>
       </div>
-
-      <div class="flex h-[calc(100vh-4rem)]">
-      
-        <aside
-          class="fixed top-16 left-0 h-[calc(100vh-4rem)] bg-[var(--background-color)] shadow-lg z-40 lg:w-72 w-full lg:block hidden"
-        >
-          <Sidebar client:load/>
-        </aside>
-
-        <main
-          class="scroll-verde  lg:ml-72 flex-1 overflow-y-auto p-6 bg-[var(--background-color)] text-[var(--text-color)]"
-        >
-          <slot />
-        </main>
-      </div>
+      <slot />
     </ProtectedRoute>
   </body>
 </html>

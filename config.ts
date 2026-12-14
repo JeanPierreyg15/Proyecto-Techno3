@@ -93,7 +93,7 @@ export const config = {
     }
   },
   socket: {
-    whatsapp: import.meta.env.PUBLIC_WHATSAPP_SOCKET_URL || "https://apitami.tamimaquinarias.com",
+    whatsapp: import.meta.env.PUBLIC_WHATSAPP_SOCKET_URL?.trim() || "",
   }
 };
 

@@ -20,7 +20,8 @@
  */
 import { useState, useCallback } from "react";
 import Swal from "sweetalert2";
-import { config, getApiUrl } from "../../../../../config";
+import { config } from "../../../../../config";
+import apiClient from "../../../../services/apiClient";
 import { ProductFormBuilderService } from "../services/productFormBuilder";
 import { ProductSyncService } from "../services/productSyncService";
 import type { ProductFormData, TabType } from "../types/productTab.types";
@@ -62,13 +63,7 @@ export const useProductSelection = (
 
             try {
                 // Fetch complete product details
-                const url = getApiUrl(config.endpoints.productos.detail(productId));
-                const response = await fetch(url);
-                if (!response.ok) {
-                    throw new Error(`Error al obtener producto ${productId}: ${response.status} ${response.statusText}`);
-                }
-
-                const responseData = await response.json();
+                const { data: responseData } = await apiClient.get(config.endpoints.productos.detail(productId));
                 const product = normalizeProductDetail(responseData);
 
                 if (!product) {

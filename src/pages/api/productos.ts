@@ -1,4 +1,5 @@
 import { config } from "../../../config";
+import { toPublicProduct } from "../../utils/publicProduct";
 
 export async function GET(context: any) {
   try {
@@ -14,7 +15,7 @@ export async function GET(context: any) {
     } else if (Array.isArray(json.data)) {
       data = json.data;
     }
-    return new Response(JSON.stringify({ data }), {
+    return new Response(JSON.stringify({ data: data.map(toPublicProduct) }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' }
     });

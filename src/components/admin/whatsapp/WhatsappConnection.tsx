@@ -21,6 +21,8 @@ export default function WhatsappConnection({ onConnectionChange }: WhatsappConne
     const socketRef = useRef<Socket | null>(null);
 
     useEffect(() => {
+        if (!config.socket.whatsapp) return;
+
         console.log('🔌 Conectando a socket:', config.socket.whatsapp);
 
         const socket = io(config.socket.whatsapp, {
@@ -212,7 +214,13 @@ export default function WhatsappConnection({ onConnectionChange }: WhatsappConne
                 )}
 
                 {/** Si no hay conexión al socket */}
-                {socketStatus === 'disconnected' && (
+            {!config.socket.whatsapp && (
+                <p className="rounded-lg bg-yellow-50 p-4 text-sm text-yellow-900">
+                    Falta configurar la URL de WhatsApp para este entorno.
+                </p>
+            )}
+
+            {socketStatus === 'disconnected' && (
                     <div className="mt-6 p-8 flex flex-col items-center gap-4 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30 rounded-2xl">
                         <div className="p-3 bg-red-100 dark:bg-red-800/40 rounded-full text-red-600">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">

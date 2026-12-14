@@ -2,9 +2,10 @@ import { config, getApiUrl } from "config";
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import React from "react";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
-import type Producto from "src/models/Product";
+import type { ProductoPublico as Producto } from "src/models/Product";
+import { toPublicProduct } from "src/utils/publicProduct";
 
-const CACHE_KEY = "productos_cache";
+const CACHE_KEY = "catalogo_publico_cache";
 const CACHE_DURATION = 5 * 60 * 1000; // 5 minutos
 const CARD_RADIUS = 16;
 
@@ -45,6 +46,7 @@ const getCategoriaColor = (categoria: string) => {
 
 const getCachedData = (): Producto[] | null => {
   try {
+    localStorage.removeItem("productos_cache");
     const cached = localStorage.getItem(CACHE_KEY);
     if (!cached) return null;
 
@@ -149,7 +151,9 @@ export default function ListadoDeProductos() {
         lema: producto.lema,
         descripcion: producto.descripcion,
         especificaciones: producto.especificaciones || {},
-        productos_relacionados: producto.productos_relacionados || [],
+        productos_relacionados: Array.isArray(producto.productos_relacionados)
+          ? producto.productos_relacionados.map(toPublicProduct)
+          : [],
         imagenes: Array.isArray(producto.imagenes)
           ? producto.imagenes.map((img: any) => ({
               url_imagen: img.url_imagen || img.url || "",
@@ -157,8 +161,6 @@ export default function ListadoDeProductos() {
               imageTitle: img.imageTitle || "",
             }))
           : [],
-        stock: producto.stock,
-        precio: parseFloat(producto.precio),
         seccion: normalize(producto.seccion),
         createdAt: producto.created_at,
       }));

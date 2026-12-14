@@ -77,8 +77,6 @@ export class ProductFormBuilderService {
     appendIfText("descripcion", formData.descripcion);
     appendIfText("seccion", formData.seccion);
     appendIfText("link", formData.link);
-    formDataToSend.append("stock", String(formData.stock ?? 0));
-    formDataToSend.append("precio", String(formData.precio ?? 0));
 
     // Gallery images reference
     if (Array.isArray(formData.producto_imagenes)) {
@@ -205,7 +203,6 @@ export class ProductFormBuilderService {
     }
 
     // API flags
-    formDataToSend.append("_method", "PUT");
     formDataToSend.append("only_popup", "1");
 
     // Detail customization

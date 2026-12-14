@@ -1,0 +1,89 @@
+#previewStage.is-mobile-view {
+    min-height: 720px;
+    background-color: #f3f4f6;
+}
+
+.dark #previewStage.is-mobile-view,
+.dark #previewStage:not(.is-mobile-view):not(.is-gmail) {
+    background-color: #111827;
+}
+
+#previewStage.is-mobile-view #previewScrollModalContainer {
+    min-height: 720px;
+    width: 100%;
+    max-width: 448px;
+    margin: 0 auto;
+    transform: none;
+}
+
+#previewStage.is-mobile-view #previewScrollModalContainer::before {
+    display: none;
+}
+
+#previewStage:not(.is-mobile-view):not(.is-gmail) {
+    background-color: #f3f4f6;
+}
+
+/* Simula una pantalla 1080p en la vista previa de escritorio. */
+#previewStage:not(.is-mobile-view):not(.is-gmail) #previewScrollModalContainer:not(.hidden) {
+    position: absolute;
+    width: 1920px;
+    height: 1080px;
+    left: 50%;
+    top: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transform: translate(-50%, -50%) scale(0.65);
+}
+
+#previewStage.is-gmail {
+    background-color: #f8f9fa;
+    min-height: 600px;
+}
+
+.dark #previewStage.is-gmail {
+    background-color: #0f172a;
+}
+
+#previewCorreoBody {
+    text-align: justify;
+}
+
+#previewWhatsappText {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+#previewCorreoBody ul,
+#previewWhatsappText ul {
+    list-style-type: disc;
+}
+
+#previewCorreoBody ol,
+#previewWhatsappText ol {
+    list-style-type: decimal;
+}
+
+#previewCorreoBody ul,
+#previewCorreoBody ol {
+    padding-left: 24px;
+}
+
+#previewWhatsappText ul,
+#previewWhatsappText ol {
+    padding-left: 20px;
+    margin: 8px 0;
+}
+
+#previewCorreoBody a,
+#previewWhatsappText a {
+    color: #2563eb;
+    text-decoration: underline;
+}
+
+#previewCorreoBody .inserted-emoji,
+#previewWhatsappText .inserted-emoji {
+    display: inline-block;
+    text-decoration: none !important;
+    font-style: normal !important;
+}

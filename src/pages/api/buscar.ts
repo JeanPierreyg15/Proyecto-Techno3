@@ -3,6 +3,7 @@ import type { APIRoute } from "astro";
 import { config } from "../../../config";
 import type Producto from "../../models/Product";
 import type Blog from "../../models/Blog";
+import { toPublicProduct } from "../../utils/publicProduct";
 
 function normalizar(texto: string): string {
     return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -40,7 +41,7 @@ export const GET: APIRoute = async ({ url }) => {
             );
         }
 
-        return new Response(JSON.stringify({ productos, blogs }), {
+        return new Response(JSON.stringify({ productos: productos.map(toPublicProduct), blogs }), {
             status: 200,
             headers: { "Content-Type": "application/json" }
         });

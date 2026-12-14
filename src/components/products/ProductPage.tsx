@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import boxSize from "@icons/box-size.svg";
 import ArrowProducts from "../../assets/icons/flecha-product.svg";
-import type Producto from "../../models/Product";
+import type { ProductoPublico } from "../../models/Product";
 import { insertJsonLd } from "../../utils/schema-markup-generator";
 import { config } from "../../../config";
 import RelatedBlogs from "./RelatedBlogs";
@@ -41,11 +41,11 @@ declare global {
 }
 
 interface Props {
-  producto?: Producto;
+  producto?: ProductoPublico;
 }
 
 const ProductPage: React.FC<Props> = ({ producto: initialProducto }) => {
-  const [producto, setProducto] = useState<Producto | null>(
+  const [producto, setProducto] = useState<ProductoPublico | null>(
     initialProducto || null,
   );
   const [loading, setLoading] = useState<boolean>(!initialProducto);

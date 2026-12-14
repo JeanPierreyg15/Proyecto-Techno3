@@ -3,5 +3,5 @@ import LayoutAdmin from "../../layouts/LayoutAdmin.astro";
 import UsuariosTable from "../../components/admin/usuarios/UsuariosTable.jsx";
 ---
 <LayoutAdmin title="VENTAS">
-    <UsuariosTable client:load/>
+    <UsuariosTable client:only="react" />
 </LayoutAdmin>
