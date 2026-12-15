@@ -1,0 +1,36 @@
+[
+  {
+    "nombre": "Soldadora lingba",
+    "categoria": "Negocio",
+    "imagen": "https://res.cloudinary.com/vmjd061j/image/upload/v1794596678/Soldadora_lingba_propuesta1.webp",
+    "imagen_alternativa": "https://res.cloudinary.com/vmjd061j/image/upload/v1794596678/Soldadora_lingba_propuesta2.webp",
+    "modelo": "MIG 225",
+    "rango_de_frecuencia": "Alta frecuencia",
+    "tipo": "1 kg cable IGBT sin gas + flux",
+    "corriente_real": "170 A",
+    "frecuencia_de_entrada": "50/60 Hz",
+    "rango_de_corriente_de_salida": "50-160 A",
+    "eficiencia_energetica": "85%",
+    "dimensiones": {
+      "alto": "17.5 cm",
+      "largo": "29 cm",
+      "ancho": "14.5 cm"
+    }
+  },
+  {
+    "nombre": "Soldadora spark mig 250",
+    "categoria": "Negocio",
+    "imagen": "https://res.cloudinary.com/vmjd061j/image/upload/v1794596675/Soldadora_spark_propuesta1.webp",
+    "imagen_alternativa": "https://res.cloudinary.com/vmjd061j/image/upload/v1794596678/Soldadora_spark_propuesta2.webp",
+    "modelo": "MIG 250 MIG",
+    "potencia": "230V, 50/60 Hz",
+    "ciclo_de_trabajo_nominal": "60%",
+    "peso": "6.5 kg",
+    "tipos_de_soldadura": "MIG, MAG, MMA, LIFT TIG (3 en 1)",
+    "dimensiones": {
+      "alto": "10 cm",
+      "largo": "100 cm",
+      "ancho": "60 cm"
+    }
+  }
+]

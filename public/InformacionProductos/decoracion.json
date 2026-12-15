@@ -1,0 +1,65 @@
+[
+  {
+    "nombre": "Sillas cuadradas o de cubo",
+    "categoria": "Decoracion",
+    "imagen": "https://res.cloudinary.com/vmjd061j/image/upload/v1794597455/Silla_cubo_LED_propuesta1.webp",
+    "imagen_alternativa": "https://res.cloudinary.com/vmjd061j/image/upload/v1794597454/Silla_cubo_LED_propuesta2.webp",
+    "material": "Polietileno / plástico reforzado / madera",
+    "capacidad_de_carga": "Hasta 100 kg",
+    "acabado": "Mate / brillante (según modelo)",
+    "resistencia": "Humedad y condiciones ambientales",
+    "dimensiones": { "alto": "30 cm", "largo": "30 cm", "ancho": "30 cm" }
+  },
+  {
+    "nombre": "Ventilador holográfico 3d",
+    "categoria": "Decoracion",
+    "imagen": "https://res.cloudinary.com/vmjd061j/image/upload/v1794597460/Ventilador_holografico_propuesta1.webp",
+    "imagen_alternativa": "https://res.cloudinary.com/vmjd061j/image/upload/v1794597460/Ventilador_holografico_propuesta2.webp",
+    "tecnologia": "Proyección holográfica por rotación (POV)",
+    "sistema_de_aspas": "4 cuchillas LED de alto brillo",
+    "resolucion": "2000 x 510 px",
+    "conectividad": "WiFi integrado",
+    "control": "App móvil",
+    "compatibilidad": "Contenido 3D (imágenes y video)",
+    "vida_util": "Hasta 30,000 horas",
+    "dimensiones": { "alto": "17.7 cm", "largo": "7.7 cm", "ancho": "4.13 cm" }
+  },
+  {
+    "nombre": "Mesa led bar alta",
+    "categoria": "Decoracion",
+    "imagen": "https://res.cloudinary.com/vmjd061j/image/upload/v1793739129/Mesa_LED.webp",
+    "imagen_alternativa": "",
+    "autonomia": "6 – 12 horas (modo batería)",
+    "alimentacion": "Batería recargable o conexión eléctrica (según modelo)",
+    "sistema_de_iluminacion": "LED integrado (RGB o luz fija)",
+    "material": "Polietileno / aluminio / PVC",
+    "dimensiones": { "alto": "117 cm", "largo": "62 cm", "ancho": "62 cm" }
+  },
+  {
+    "nombre": "Silla bar led alta",
+    "categoria": "Decoracion",
+    "imagen": "https://res.cloudinary.com/vmjd061j/image/upload/v1793739130/Silla_LED.webp",
+    "imagen_alternativa": "",
+    "material": "Material plástico PE ultra resistente",
+    "diseno": "Diseño liviano y fácil de transportar",
+    "control": "Control remoto incluido",
+    "portabilidad": "Portátil y recargable",
+    "uso": "Apta para interiores y exteriores",
+    "iluminacion": "Iluminación LED RGB + blanco",
+    "dimensiones": { "alto": "110 cm", "largo": "48 cm", "ancho": "56 cm" }
+  },
+  {
+    "nombre": "Mesa led bar alta cuadrada",
+    "categoria": "Decoracion",
+    "imagen": "https://res.cloudinary.com/vmjd061j/image/upload/v1793739129/Mesa_LED_Alta_Cuadrada.webp",
+    "imagen_alternativa": "",
+    "accesorios": "Control remoto, adaptador, manual",
+    "tiempo_de_trabajo": "8-10 horas",
+    "tiempo_de_carga": "4-6 horas",
+    "adaptador": "Entrada 100-240V, 50/60Hz (salida 5V 1A)",
+    "material": "Plastico",
+    "bateria": "Litio 1000-4000 mAh",
+    "modelo": "E5-TB046",
+    "dimensiones": { "alto": "112 cm", "largo": "47 cm", "ancho": "47 cm" }
+  }
+]
