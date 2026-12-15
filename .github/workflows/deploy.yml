@@ -28,7 +28,15 @@ jobs:
           rm -f package-lock.json
           npm cache clean --force
           npm install
-
+      - name: Probar API
+        env:
+            API: ${{ github.ref == 'refs/heads/pre-main' && secrets.PUBLIC_API_URL_STAGING || secrets.PUBLIC_API_URL }}
+        run: |
+              echo "Host definido: ${API:+sí}"
+              echo "--- IPv4 ---"
+              curl -4 -sS -o /dev/null -w "HTTP %{http_code}\n" --max-time 15 "$API/api/v1/productos" || true
+              echo "--- IPv6 ---"
+              curl -6 -sS -o /dev/null -w "HTTP %{http_code}\n" --max-time 15 "$API/api/v1/productos" || true
       - name: Build project
         run: | 
           rm -rf dist
