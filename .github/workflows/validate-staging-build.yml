@@ -24,6 +24,21 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Diagnose API connectivity
+        run: |
+          echo "=== DNS IPv4 ==="
+          dig +short A apitami.staging.tamimaquinarias.com
+
+          echo "=== DNS IPv6 ==="
+          dig +short AAAA apitami.staging.tamimaquinarias.com
+
+          echo "=== HTTPS IPv4 ==="
+          curl -4 -v --fail \
+            --connect-timeout 15 \
+            --max-time 30 \
+            --output /dev/null \
+            "$PUBLIC_API_URL/api/v1/productos"
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -33,28 +48,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Validate staging API over IPv4
-        run: |
-          set -euo pipefail
-
-          if [[ -z "$PUBLIC_API_URL" ]]; then
-            echo "ERROR: PUBLIC_API_URL is empty"
-            exit 1
-          fi
-
-          curl -4 --fail --silent --show-error \
-            --connect-timeout 10 \
-            --max-time 30 \
-            --retry 2 \
-            --output /dev/null \
-            --write-out "API IPv4 HTTP: %{http_code}\n" \
-            "$PUBLIC_API_URL/api/v1/productos"
-
       - name: Build Astro
         run: npm run build
 
       - name: Validate build output
         run: |
-          test -d dist
           test -f dist/index.html
-          echo "Staging build completed successfully"
+          echo "Build completed successfully"
