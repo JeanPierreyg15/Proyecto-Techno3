@@ -9,8 +9,12 @@ on:
 
 jobs:
   build-and-deploy:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/pre-main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    concurrency:
+      group: deploy-frontend-${{ github.ref }}
+      cancel-in-progress: false
 
     steps:
       - name: Checkout code
@@ -22,40 +26,74 @@ jobs:
           node-version: '20'
           cache: 'npm'
       
+      - name: Install staging dependencies
+        if: github.ref == 'refs/heads/pre-main'
+        run: npm ci
+
       - name: Clean Install
+        if: github.ref == 'refs/heads/main'
         run: |
           rm -rf node_modules
           rm -f package-lock.json
           npm cache clean --force
           npm install
-      - name: Probar API
+
+      - name: Validate staging API
+        if: github.ref == 'refs/heads/pre-main'
         env:
-            API: ${{ github.ref == 'refs/heads/pre-main' && secrets.PUBLIC_API_URL_STAGING || secrets.PUBLIC_API_URL }}
+          PUBLIC_API_URL: "https://apitami.staging.tamimaquinarias.com"
         run: |
-              echo "Host definido: ${API:+sí}"
-              echo "--- IPv4 ---"
-              curl -4 -sS -o /dev/null -w "HTTP %{http_code}\n" --max-time 15 "$API/api/v1/productos" || true
-              echo "--- IPv6 ---"
-              curl -6 -sS -o /dev/null -w "HTTP %{http_code}\n" --max-time 15 "$API/api/v1/productos" || true
+          set -euo pipefail
+          curl -4 --fail --silent --show-error \
+            --connect-timeout 15 \
+            --max-time 30 \
+            --retry 3 \
+            --retry-delay 5 \
+            --retry-all-errors \
+            --output /dev/null \
+            --write-out "API IPv4 HTTP: %{http_code}\n" \
+            "$PUBLIC_API_URL/api/v1/productos"
+
+      - name: Build staging
+        if: github.ref == 'refs/heads/pre-main'
+        env:
+          NODE_OPTIONS: "--dns-result-order=ipv4first"
+          PUBLIC_API_URL: "https://apitami.staging.tamimaquinarias.com"
+          PUBLIC_WHATSAPP_SOCKET_URL: ${{ secrets.PUBLIC_WHATSAPP_SOCKET_URL }}
+        run: |
+          rm -rf dist
+          npm run build
+          test -f dist/index.html
+
+      - name: Probar API
+        if: github.ref == 'refs/heads/main'
+        env:
+          API: ${{ secrets.PUBLIC_API_URL }}
+        run: |
+          curl -4 -sS -o /dev/null -w "HTTP %{http_code}\n" --max-time 15 "$API/api/v1/productos" || true
+          curl -6 -sS -o /dev/null -w "HTTP %{http_code}\n" --max-time 15 "$API/api/v1/productos" || true
+
       - name: Build project
-        run: | 
+        if: github.ref == 'refs/heads/main'
+        run: |
           rm -rf dist
           npm run build
         env:
-          PUBLIC_API_URL: ${{ github.ref == 'refs/heads/pre-main' && secrets.PUBLIC_API_URL_STAGING || secrets.PUBLIC_API_URL }}
+          PUBLIC_API_URL: ${{ secrets.PUBLIC_API_URL }}
           PUBLIC_WHATSAPP_SOCKET_URL: ${{ secrets.PUBLIC_WHATSAPP_SOCKET_URL }}
+
       - name: Install SSH key
         uses: shimataro/ssh-key-action@v2
         with:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          known_hosts: unnecessary
+          known_hosts: ${{ github.ref == 'refs/heads/pre-main' && secrets.SSH_KNOWN_HOSTS || 'unnecessary' }}
 
       - name: Test SSH Connection
         run: |
           for i in {1..3}; do
-            if ssh -p ${{ secrets.SERVER_PORT }} \
+            if ssh ${{ github.ref == 'refs/heads/pre-main' && '-4' || '' }} -p ${{ secrets.SERVER_PORT }} \
                 -o ConnectTimeout=30 \
-                -o StrictHostKeyChecking=no \
+                -o StrictHostKeyChecking=${{ github.ref == 'refs/heads/pre-main' && 'yes' || 'no' }} \
                 ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} 'echo "SSH OK"'; then
               echo "✅ Conexión SSH exitosa en intento $i"
               exit 0
@@ -83,20 +121,20 @@ jobs:
           retry_wait_seconds: 30
           command: |
             echo "🚀 Desplegando a: ${{ env.DEST_PATH }}"
-            rsync -avz --delete \
+            rsync -avz ${{ github.ref == 'refs/heads/main' && '--delete' || '' }} \
               --timeout=300 \
               --exclude='.git/' \
               --exclude='back/' \
               --exclude='*.log' \
               --exclude='node_modules/' \
-              -e "ssh -p ${{ secrets.SERVER_PORT }} -o StrictHostKeyChecking=no -o ConnectTimeout=60 -o ServerAliveInterval=30 -o ServerAliveCountMax=3" \
+              -e "ssh ${{ github.ref == 'refs/heads/pre-main' && '-4' || '' }} -p ${{ secrets.SERVER_PORT }} -o StrictHostKeyChecking=${{ github.ref == 'refs/heads/pre-main' && 'yes' || 'no' }} -o ConnectTimeout=60 -o ServerAliveInterval=30 -o ServerAliveCountMax=3" \
               ./dist/ \
               ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }}:${{ env.DEST_PATH }}
 
       - name: Verify deployment
         run: |
-          ssh -p ${{ secrets.SERVER_PORT }} \
-            -o StrictHostKeyChecking=no \
+          ssh ${{ github.ref == 'refs/heads/pre-main' && '-4' || '' }} -p ${{ secrets.SERVER_PORT }} \
+            -o StrictHostKeyChecking=${{ github.ref == 'refs/heads/pre-main' && 'yes' || 'no' }} \
             ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} \
             'ls -la ${{ env.DEST_PATH }} | head -10'
 
