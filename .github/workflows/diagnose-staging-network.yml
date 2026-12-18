@@ -1,0 +1,74 @@
+
+name: Diagnose Staging Network
+
+on:
+  push:
+    branches:
+      - feature/diagnostico-red-staging
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    env:
+      API_HOST: apitami.staging.tamimaquinarias.com
+
+    steps:
+      - name: Runner public IP
+        run: |
+          curl -4 -sS --max-time 10 https://api.ipify.org || true
+          echo
+
+      - name: DNS resolution
+        run: |
+          echo "=== IPv4 ==="
+          dig +time=5 +tries=1 +short A "$API_HOST"
+
+          echo "=== IPv6 ==="
+          dig +time=5 +tries=1 +short AAAA "$API_HOST"
+
+          echo "=== System resolution ==="
+          getent ahostsv4 "$API_HOST" || true
+
+      - name: TCP connectivity
+        run: |
+          echo "=== TCP port 443 ==="
+          nc -4 -vz -w 10 "$API_HOST" 443 || true
+
+      - name: TLS handshake
+        run: |
+          timeout 20 openssl s_client \
+            -4 \
+            -connect "$API_HOST:443" \
+            -servername "$API_HOST" \
+            -verify_hostname "$API_HOST" \
+            -verify_return_error \
+            -brief </dev/null || true
+
+      - name: HTTPS products endpoint
+        run: |
+          curl -4 -v \
+            --connect-timeout 15 \
+            --max-time 30 \
+            -o /dev/null \
+            -w '\nHTTP: %{http_code}\nIP: %{remote_ip}\nTCP: %{time_connect}s\nTLS: %{time_appconnect}s\nTotal: %{time_total}s\n' \
+            "https://$API_HOST/api/v1/productos" || true
+
+      - name: HTTPS validation endpoint
+        run: |
+          curl -4 -v \
+            --connect-timeout 15 \
+            --max-time 30 \
+            "https://$API_HOST/api/v1/cicd-validation" || true
+
+      - name: HTTPS with explicit IPv4
+        run: |
+          curl -4 -v \
+            --resolve "$API_HOST:443:217.15.169.25" \
+            --connect-timeout 15 \
+            --max-time 30 \
+            "https://$API_HOST/api/v1/cicd-validation" || true
