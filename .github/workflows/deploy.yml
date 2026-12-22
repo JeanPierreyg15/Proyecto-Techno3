@@ -26,17 +26,11 @@ jobs:
           node-version: '24'
           cache: 'npm'
       
-      - name: Install staging dependencies
-        if: github.ref == 'refs/heads/pre-main'
+      - name: Install dependencies
         run: npm ci
 
-      - name: Clean Install
-        if: github.ref == 'refs/heads/main'
-        run: |
-          rm -rf node_modules
-          rm -f package-lock.json
-          npm cache clean --force
-          npm install
+      - name: Run automated tests
+        run: npm test
 
       - name: Validate staging API
         if: github.ref == 'refs/heads/pre-main'
@@ -65,19 +59,41 @@ jobs:
           npm run build
           test -f dist/index.html
 
-      - name: Probar API
+      - name: Validate Production API
         if: github.ref == 'refs/heads/main'
         env:
-          API: ${{ secrets.PUBLIC_API_URL }}
+          PUBLIC_API_URL: ${{ secrets.PUBLIC_API_URL }}
         run: |
-          curl -4 -sS -o /dev/null -w "HTTP %{http_code}\n" --max-time 15 "$API/api/v1/productos" || true
-          curl -6 -sS -o /dev/null -w "HTTP %{http_code}\n" --max-time 15 "$API/api/v1/productos" || true
+          set -euo pipefail
+
+          if [ "$PUBLIC_API_URL" != "https://apitami.tamimaquinarias.com" ]; then
+            echo "ERROR: API de produccion no autorizada"
+            exit 1
+          fi
+
+          curl -4 --fail --silent --show-error \
+            --connect-timeout 15 \
+            --max-time 30 \
+            --retry 3 \
+            --retry-delay 5 \
+            --retry-all-errors \
+            --output /dev/null \
+            --write-out "Production API HTTP: %{http_code}\n" \
+            "$PUBLIC_API_URL/api/v1/productos"
 
       - name: Build project
         if: github.ref == 'refs/heads/main'
         run: |
+          set -euo pipefail
           rm -rf dist
+
+          rm -f src/pages/cicd-validation/index.astro
+
           npm run build
+
+          test -s dist/index.html
+          test ! -e dist/cicd-validation
+          test ! -e dist/cicd-validation.html
         env:
           PUBLIC_API_URL: ${{ secrets.PUBLIC_API_URL }}
           PUBLIC_WHATSAPP_SOCKET_URL: ${{ secrets.PUBLIC_WHATSAPP_SOCKET_URL }}
@@ -86,14 +102,14 @@ jobs:
         uses: shimataro/ssh-key-action@v2
         with:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          known_hosts: ${{ github.ref == 'refs/heads/pre-main' && secrets.SSH_KNOWN_HOSTS || 'unnecessary' }}
+          known_hosts: ${{ secrets.SSH_KNOWN_HOSTS }}
 
       - name: Test SSH Connection
         run: |
           for i in {1..3}; do
             if ssh ${{ github.ref == 'refs/heads/pre-main' && '-4' || '' }} -p ${{ secrets.SERVER_PORT }} \
                 -o ConnectTimeout=30 \
-                -o StrictHostKeyChecking=${{ github.ref == 'refs/heads/pre-main' && 'yes' || 'no' }} \
+                -o StrictHostKeyChecking=yes \
                 ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} 'echo "SSH OK"'; then
               echo "✅ Conexión SSH exitosa en intento $i"
               exit 0
@@ -121,20 +137,20 @@ jobs:
           retry_wait_seconds: 30
           command: |
             echo "🚀 Desplegando a: ${{ env.DEST_PATH }}"
-            rsync -avz ${{ github.ref == 'refs/heads/main' && '--delete' || '' }} \
+            rsync -avz \
               --timeout=300 \
               --exclude='.git/' \
               --exclude='back/' \
               --exclude='*.log' \
               --exclude='node_modules/' \
-              -e "ssh ${{ github.ref == 'refs/heads/pre-main' && '-4' || '' }} -p ${{ secrets.SERVER_PORT }} -o StrictHostKeyChecking=${{ github.ref == 'refs/heads/pre-main' && 'yes' || 'no' }} -o ConnectTimeout=60 -o ServerAliveInterval=30 -o ServerAliveCountMax=3" \
+              -e "ssh ${{ github.ref == 'refs/heads/pre-main' && '-4' || '' }} -p ${{ secrets.SERVER_PORT }} -o StrictHostKeyChecking=yes -o ConnectTimeout=60 -o ServerAliveInterval=30 -o ServerAliveCountMax=3" \
               ./dist/ \
               ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }}:${{ env.DEST_PATH }}
 
       - name: Verify deployment
         run: |
           ssh ${{ github.ref == 'refs/heads/pre-main' && '-4' || '' }} -p ${{ secrets.SERVER_PORT }} \
-            -o StrictHostKeyChecking=${{ github.ref == 'refs/heads/pre-main' && 'yes' || 'no' }} \
+            -o StrictHostKeyChecking=yes \
             ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} \
             'ls -la ${{ env.DEST_PATH }} | head -10'
 
