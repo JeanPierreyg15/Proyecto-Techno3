@@ -1,0 +1,75 @@
+
+name: Validate Astro Staging Build
+
+on:
+  push:
+    branches:
+      - feature/optimizacion-cicd-frontend-staging
+      - feature/integracion-node24-cicd
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-build:
+    if: github.ref == 'refs/heads/feature/optimizacion-cicd-frontend-staging' || github.ref == 'refs/heads/feature/integracion-node24-cicd'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      NODE_OPTIONS: "--dns-result-order=ipv4first"
+      PUBLIC_API_URL: "https://apitami.staging.tamimaquinarias.com"
+      PUBLIC_WHATSAPP_SOCKET_URL: ${{ secrets.PUBLIC_WHATSAPP_SOCKET_URL }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Verify Node.js version
+        run: |
+          node --version
+          npm --version
+
+      - name: Validate retry action
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 1
+          max_attempts: 2
+          command: echo "Retry v4 disponible"
+
+      - name: Diagnose API connectivity
+        run: |
+          echo "=== DNS IPv4 ==="
+          dig +short A apitami.staging.tamimaquinarias.com
+
+          echo "=== DNS IPv6 ==="
+          dig +short AAAA apitami.staging.tamimaquinarias.com
+
+          echo "=== HTTPS IPv4 ==="
+          curl -4 --fail --silent --show-error \
+            --connect-timeout 15 \
+            --max-time 30 \
+            --output /dev/null \
+            --write-out "HTTP %{http_code}\n" \
+            "$PUBLIC_API_URL/api/v1/productos"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run automated tests
+        run: npm test
+
+      - name: Build Astro
+        run: npm run build
+
+      - name: Validate build output
+        run: |
+          test -f dist/index.html
+          echo "Build completed successfully"
