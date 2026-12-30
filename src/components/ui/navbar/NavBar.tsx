@@ -1,18 +1,17 @@
-import { useState, useEffect, lazy, Suspense } from "react";
+import { useState, useEffect } from "react";
 import logoTami from "@images/logos/logo-estatico-100x116.webp";
 import navLinks from "@data/navlinks.data";
 import { IoClose, IoMenu } from "react-icons/io5";
 import ActiveLink from "./ActiveLink";
+import SideMenu from "../sideMenu/SideMenu";
 import type { SocialLink } from "../../../types/contacto.interface";
-
-const SideMenu = lazy(() => import("../sideMenu/SideMenu"));
 
 interface NavBarProps {
   forceSolid?: boolean;
-  socialMediaLinks: SocialLink[];
+  socialMediaLinks?: SocialLink[];
 }
 
-function NavBar({ forceSolid = false, socialMediaLinks }: NavBarProps) {
+function NavBar({ forceSolid = false, socialMediaLinks = [] }: NavBarProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const solid = isScrolled || forceSolid;
@@ -72,9 +71,12 @@ function NavBar({ forceSolid = false, socialMediaLinks }: NavBarProps) {
             </a>
 
             <button
+              type="button"
               className="lg:hidden ml-4 w-12 h-12 flex items-center justify-center text-white"
               title={isOpen ? "Cerrar Menú" : "Abrir Menú"}
               aria-label={isOpen ? "Cerrar menú de navegación" : "Abrir menú de navegación"}
+              aria-expanded={isOpen}
+              aria-controls="mobile-side-menu"
               onClick={() => setIsOpen((prev) => !prev)}
             >
               {isOpen ? <IoClose size={32} /> : <IoMenu size={32} />}
@@ -84,14 +86,12 @@ function NavBar({ forceSolid = false, socialMediaLinks }: NavBarProps) {
       </div>
 
       {isOpen && (
-        <Suspense fallback={null}>
-          <SideMenu
-            socialMediaLinks={socialMediaLinks}
-            links={navLinks}
-            isOpen={isOpen}
-            onClose={() => setIsOpen(false)}
-          />
-        </Suspense>
+        <SideMenu
+          socialMediaLinks={socialMediaLinks}
+          links={navLinks}
+          isOpen={isOpen}
+          onClose={() => setIsOpen(false)}
+        />
       )}
     </header>
   );

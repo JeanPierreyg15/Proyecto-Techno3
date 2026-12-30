@@ -3,25 +3,33 @@
  * @description Componente de menú lateral para la navegación en dispositivos móviles (clic en icono de usuario → dashboard + botón de login destacado)
  */
 
-import { lazy, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 // import Swal from "sweetalert2"; // Se usará importación dinámica
 import apiClient from "src/services/apiClient";
 import { config } from "config";
 import NavSocialMediaLink from "./NavSocialMediaLink";
+import NavLink from "../navbar/NavLink";
 import userIcon from "@icons/icon_user.webp";
 
-const NavLink = lazy(() => import("../navbar/NavLink"));
-
-interface NavLink {
+interface NavLinkItem {
   url: string;
   texto: string;
   title?: string;
 }
 
+interface SideMenuSocialLink {
+  url: string;
+  socialMediaName: string;
+  image: { src: string };
+  imageTitle: string;
+  linkTitle: string;
+}
+
 interface SideMenuProps {
   isOpen: boolean;
   onClose: () => void;
-  links: NavLink[];
+  links: NavLinkItem[];
+  socialMediaLinks?: SideMenuSocialLink[];
 }
 
 interface UserInfo {
@@ -29,7 +37,12 @@ interface UserInfo {
   role: string;
 }
 
-const SideMenu = ({ isOpen, onClose, links }: SideMenuProps) => {
+const SideMenu = ({
+  isOpen,
+  onClose,
+  links,
+  socialMediaLinks = [],
+}: SideMenuProps) => {
   const [user, setUser] = useState<UserInfo | null>(null);
 
   useEffect(() => {
@@ -74,12 +87,21 @@ const SideMenu = ({ isOpen, onClose, links }: SideMenuProps) => {
   }, []);
 
   useEffect(() => {
-    const handleEscape = (e: any) => {
+    const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     if (isOpen) document.addEventListener("keydown", handleEscape);
     return () => document.removeEventListener("keydown", handleEscape);
   }, [isOpen, onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen]);
 
   const handleLogout = async () => {
     const { default: Swal } = await import("sweetalert2");
@@ -117,7 +139,7 @@ const SideMenu = ({ isOpen, onClose, links }: SideMenuProps) => {
   if (!isOpen) return null;
 
   return (
-    <div className="md:hidden">
+    <div id="mobile-side-menu" className="lg:hidden">
       <div className="fixed inset-0 bg-black/30 z-40" onClick={onClose} />
       <div
         className="fixed right-0 top-[72px] w-[85vw] max-w-[300px] h-[calc(100vh-100px)] shadow-2xl z-50 overflow-y-auto rounded-l-2xl
